@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" class="dark">
    <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta name="robots" content="index, follow">
       {# Tab title: the name everywhere, except a blog post keeps its own title #}
       {% set title = page.title if (page.title and not page.template) else config.title %}
@@ -25,33 +25,32 @@
       <meta property="twitter:image" content="{{ share_img }}">
       <link rel="canonical" href="{{ url }}">
       <link rel="icon" href="/favicon.ico">
-      <link rel="alternate" type="application/atom+xml" title="RSS" href="/atom.xml">
+      <script>
+         function setTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            try { localStorage.setItem('theme', theme); } catch {}
+         }
+         try {
+            if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
+         } catch {}
+      </script>
       <link rel="stylesheet" href="{{ asset('css/style.css') }}">
       <script src="{{ asset('js/photos.js') }}" defer></script>
    </head>
    <body>
       <div class="wrapper">
          <header>
-            <nav class="navBar">
+            <nav class="navBar" aria-label="Main navigation">
+               {% set route = page.route or section.route or "" %}
                {% for nav_item in config.header_nav %}
-               <a href="{{ nav_item.url }}">{{ nav_item.name }}</a>
+               <a href="{{ nav_item.url }}"{% if route == nav_item.url %} aria-current="page"{% elif route.startswith(nav_item.url) %} aria-current="location"{% endif %}>{{ nav_item.name }}</a>
                {% endfor %}
                <div class="themeSwitch">
                   <button class="themeButton light" onclick="setTheme('light')" title="Light mode">◐</button>
                   <button class="themeButton dark" onclick="setTheme('dark')" title="Dark mode">◑</button>
                </div>
             </nav>
-            <script>
-               const setTheme = (theme) => {
-                   document.documentElement.className = theme;
-                   localStorage.setItem('theme', theme);
-               }
-               const getTheme = () => {
-                   const theme = localStorage.getItem('theme');
-                   theme && setTheme(theme);
-               }
-               getTheme()
-            </script>
+
          </header>
          <main>
             {% block content %}{% endblock content %}
@@ -62,8 +61,7 @@
             <div class=footContainer>
                <div class="footLeft"></div>
                <div class="footRight">
-                  <img class="footGif noStyle" loading="lazy" src="https://i.ibb.co/XYDpfcs/foot.gif" alt="footGif">
-                  <a class="metaData" target="_blank" rel="noopener noreferrer" href="/atom.xml" title="Subscribe via RSS for updates.">RSS</a>
+                  <img class="footGif noStyle" loading="lazy" src="/img/foot.gif" alt="" width="46" height="46">
                </div>
             </div>
          </footer>

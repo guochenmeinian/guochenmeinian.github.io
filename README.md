@@ -35,18 +35,12 @@ build time (originals stay in `content/`):
 ```
 {{ resize_image(path="blogs/x/diagram.png", width=800, height=500, op="fit_width") }}
 
-{{ double_image(path1="work/a.jpg", path2="work/b.jpg", width=650, height=650,
-                op="fit_width", format="jpg", resize=True) }}
-
-{{ moments(photos=[
-    ["about/view.jpg", "Manhattan"],
-    ["about/courant.jpg", "Courant"],
-]) }}
+{{ youtube(id="VIDEO_ID", width="800", height="400") }}
 ```
 
-`moments` shows photos in a masonry grid at their own proportions; clicking one
-opens it larger, with previous/next. The homepage strip, the Interests photo rows, and
-link popovers (e.g. hovering a school) are driven by `static/js/photos.js`.
+`op` is `fit` (default), `fill` (crop), `fit_width`, or `fit_height`. The homepage photo
+strip, the Interests photo rows, and link popovers (e.g. hovering a school) are driven by
+`static/js/photos.js`.
 
 ## Local development
 

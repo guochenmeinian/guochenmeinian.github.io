@@ -4,10 +4,10 @@ template = "work.html"
 
 [extra]
 intro = """
-I'm a machine learning engineer at [TCL](https://www.tcl.com/global/en) in Shanghai. My interests lie in software development and large language models, and my roles so far have taken me across the AI stack — from backend systems to AI agents and model finetuning.
+I'm a machine learning engineer at [TCL](https://www.tcl.com/global/en) in Shanghai, where I work on voice agents for HeyAiMe. I started out in software engineering and have since worked on everything from curating pretraining data for language models to building agents that use tools. I'm broadly interested in learning and improving how agents are used in industries.
 """
 
-focus = "LLMs · AI agents · Duplex Voice"
+focus = "LLMs · AI agents · NLP"
 
 closing = "Feel free to reach out for research, hackathons, or projects — Looking forward to building something fun together :)"
 email = "guochenmeinian@outlook.com"
@@ -18,7 +18,7 @@ linkedin = "https://www.linkedin.com/in/guochenmeinian"
 degree = "MS CS"
 school = "NYU Courant"
 url = "https://cims.nyu.edu/dynamic/"
-photo = "about/courant.jpg"
+photo = "about/courant-portrait.jpg"
 
 [[extra.education]]
 degree = "BS CIS"

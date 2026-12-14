@@ -16,17 +16,16 @@ Hi there 👋
 
 I'm **Chenmeinian Guo**, a machine learning engineer from Shanghai, China. I received my B.S. in Computer and Information Science from [the Ohio State University](https://www.osu.edu) and my M.S. in Computer Science from [NYU Courant](https://cims.nyu.edu/dynamic/).
 
-My interests lie in software development and large language models, and these days I mostly work on LLMs and AI agents. Outside work, I spend much of my free time practicing guitar and going to live shows.
+I’m interested in how language models are trained and what I can build with them. Outside work, I spend much of my free time practicing guitar and going to live shows.
 """
 
 # Links in the intro that show a photo on hover: { link = "photo" }
-link_photos = { "https://www.osu.edu" = "work/osu-campus.jpg", "https://cims.nyu.edu/dynamic/" = "about/courant.jpg" }
+link_photos = { "https://www.osu.edu" = "work/osu-campus.jpg", "https://cims.nyu.edu/dynamic/" = "about/courant-portrait.jpg" }
 status = "Eager to learn and practice guitar, but swamped with work."
-closing = "Whether you're into tech, tunes, or just talking about life's curious twists, feel free to connect :)"
 
-# One ["path", "caption"] per photo: a swipeable strip; click a photo to see it large.
+# One ["path", "caption", optional preview photo] per photo: a swipeable strip; click a photo to see it large.
 moments = [
-    ["about/courant.jpg", "Courant"],
+    ["about/courant.jpg", "Courant", "about/courant-portrait.jpg"],
     ["about/metallica_green.jpg", "I-Days Milano · Metallica #1"],
     ["about/metallica_red.jpg", "I-Days Milano · Metallica #2"],
     ["interests/shanghai-guitar.jpg", "Jamming with friends"],

@@ -58,7 +58,7 @@ class SiteBuildTest(unittest.TestCase):
                 "blogs/page/2/index.html", "blogs/blog-tutorial/index.html",
                 "blogs/chord-functions/index.html",
                 "blogs/new-interactive-post/index.html", "tags/music/index.html",
-                "tags/new-tag/index.html", "atom.xml", "sitemap.xml",
+                "tags/new-tag/index.html", "sitemap.xml",
             ):
                 self.assertTrue((output / route).is_file(), route)
             blogs_html = (output / "blogs/index.html").read_text()
@@ -88,6 +88,12 @@ class SiteBuildTest(unittest.TestCase):
             self.assertNotIn("Markdown (Emoji)", about_html)
             self.assertIn("guochenmeinian@outlook.com", about_html)
             self.assertNotIn("guochenmeinian@nyu.edu", about_html)
+            # Tab title and link-preview card: the name, plus a generated 1200×630 picture.
+            self.assertIn("<title>Chenmeinian Guo</title>", about_html)
+            share = re.search(r'og:image" content="https://guochenmeinian\.github\.io(/processed_images/share\.[^"]+)"', about_html)
+            self.assertIsNotNone(share)
+            with Image.open(output / share.group(1).lstrip("/")) as image:
+                self.assertEqual(image.size, (1200, 630))
             # Moments: each photo keeps its proportions and links to a larger copy.
             moments = re.findall(r'class="shot[^"]*" href="([^"]+)"[^>]*><img src="([^"]+)"', about_html)
             self.assertEqual(len(moments), 7)
@@ -108,7 +114,8 @@ class SiteBuildTest(unittest.TestCase):
             self.assertIn('href="/blogs/new-interactive-post/"', (output / "blogs/index.html").read_text())
             self.assertIn('href="/blogs/chord-functions/"', (output / "tags/music/index.html").read_text())
             self.assertIn('href="/blogs/ffmpeg/"', (output / "blogs/cs-resources/index.html").read_text())
-            self.assertIn("New interactive post", (output / "atom.xml").read_text())
+            self.assertFalse((output / "atom.xml").exists())
+            self.assertNotIn("/atom.xml", about_html)
             article_html = (output / "blogs/new-interactive-post/index.html").read_text()
             image_url = re.search(r'<img src="(/processed_images/[^"]+)"', article_html).group(1)
             with Image.open(output / image_url.lstrip("/")) as image:

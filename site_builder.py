@@ -14,7 +14,7 @@ import re
 import shutil
 import tomllib
 import unicodedata
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -58,6 +58,11 @@ def route_for(path: Path) -> str:
     return "/" + "/".join(slugify(part) for part in parts) + ("/" if parts else "")
 
 
+def newest_first(page: dict) -> tuple:
+    """Sort key: newest date first, then file name."""
+    return (-(page["date"].toordinal() if page["date"] else 0), page["source"].name)
+
+
 def parse_shortcode_arguments(raw: str) -> dict:
     call = ast.parse(f"f({raw})", mode="eval").body
     if not isinstance(call, ast.Call) or call.args:
@@ -73,7 +78,6 @@ class Builder:
             autoescape=select_autoescape(["html", "xml"]),
             trim_blocks=False,
         )
-        self.env.globals["get_url"] = self.get_url
         self.env.globals["asset"] = self.asset_url
         self.env.globals["img"] = self.image_url
         self.env.globals["share_image"] = self.share_image
@@ -101,13 +105,6 @@ class Builder:
         """URL of a file in static/ with a content hash, so browsers refetch it after each deploy."""
         digest = hashlib.sha256((ROOT / "static" / path.lstrip("/")).read_bytes()).hexdigest()[:10]
         return f"/{path.lstrip('/')}?v={digest}"
-
-    @staticmethod
-    def get_url(path: str, trailing_slash: bool = False) -> str:
-        result = "/" + path.lstrip("/")
-        if trailing_slash and not result.endswith("/"):
-            result += "/"
-        return result
 
     @staticmethod
     def highlight_code(code: str, language: str, _attributes: str) -> str | None:
@@ -141,13 +138,16 @@ class Builder:
         return (f'<pre data-lang="{label}" style="background-color:#151515;color:#e8e8d3;" '
                 f'class="language-{label}"><code class="language-{label}" data-lang="{label}">{body}</code></pre>')
 
-    def resized_image(self, args: dict) -> str:
-        source = CONTENT / args["path"]
+    def resized_image(self, path: str, width: int, height: int, op: str = "fit", format: str = "auto") -> str:
+        """A resized copy of a content image, written to /processed_images/ once per size.
+
+        op: "fill" crops to exactly width×height; "fit" fits inside the box;
+        "fit_width"/"fit_height" scale to that one dimension. format: "jpg", or "auto" to keep the type.
+        """
+        source = CONTENT / path
         if not source.is_file():
             raise FileNotFoundError(source)
-        op = args.get("op", "fit")
-        width, height = int(args["width"]), int(args["height"])
-        kind = args.get("format", "auto")
+        width, height, kind = int(width), int(height), format
         key = (str(source), width, height, op, kind)
         if key not in self.images:
             digest = hashlib.sha256(source.read_bytes() + repr(key[1:]).encode()).hexdigest()[:12]
@@ -222,19 +222,20 @@ class Builder:
         return ImageFont.load_default(size)
 
     def image_url(self, path: str, width: int, height: int, op: str = "fill", format: str = "jpg") -> str:
-        """Template helper: a resized copy of a content image (cropped to fill by default)."""
-        return self.resized_image({"path": path, "width": width, "height": height, "op": op, "format": format})
+        """Template helper img(): like resized_image, but crops to fill and saves JPEG by default."""
+        return self.resized_image(path, width, height, op, format)
 
     def moment_photos(self, photos: list) -> list[dict]:
         """Moments keep each photo's own proportions: a width-limited thumbnail plus a larger copy."""
         result = []
-        for path, caption in photos:
-            with Image.open(CONTENT / path) as opened:
+        for path, caption, *preview in photos:
+            preview_path = preview[0] if preview else path
+            with Image.open(CONTENT / preview_path) as opened:
                 width, height = opened.size
                 if opened.getexif().get(274) in (5, 6, 7, 8):  # EXIF says the photo is rotated 90°
                     width, height = height, width
-            result.append({"thumb": self.image_url(path, 720, 2400, "fit_width"),
-                           "strip": self.image_url(path, 2400, 640, "fit_height"),
+            result.append({"thumb": self.image_url(preview_path, 720, 2400, "fit_width"),
+                           "strip": self.image_url(preview_path, 2400, 640, "fit_height"),
                            "large": self.image_url(path, 1800, 1800, "fit"),
                            "caption": caption, "ratio": round(width / height, 4)})
         return result
@@ -250,11 +251,13 @@ class Builder:
                     f'<span class="school-pop" aria-hidden="true"><img src="{src}" alt=""></span></a>')
         return re.sub(r'<a href="([^"]+)">(.*?)</a>', replace, rendered)
 
-    def photo_rows(self, photos: list, row_ratio: float = 3.6) -> list[list[dict]]:
+    def photo_rows(self, photos: list, row_ratio: float = 3.6) -> list[dict]:
         """Split photos (in order) into rows that each fill the page width at a similar height.
 
         A row's height is width / sum(ratios), so rows are balanced by making their summed
         width-to-height ratios as close as possible to each other (minimum squared deviation).
+        A row much shorter than row_ratio would be too tall at full width, so it gets a narrower
+        `width` (percent) instead.
         """
         items = self.moment_photos(photos)
         ratios = [item["ratio"] for item in items]
@@ -272,24 +275,21 @@ class Builder:
                     if key not in best or candidate[0] < best[key][0]:
                         best[key] = candidate
         cuts = best.get((len(items), count), (0.0, [len(items)]))[1]
-        return [items[a:b] for a, b in zip([0, *cuts], cuts)]
+        rows = []
+        for a, b in zip([0, *cuts], cuts):
+            total = sum(ratios[a:b])
+            rows.append({"photos": items[a:b],
+                         "width": round(total / row_ratio * 100, 1) if total < row_ratio * 0.89 else None})
+        return rows
 
     def render_body(self, raw: str) -> str:
         def replace(match: re.Match) -> str:
             name, args = match.group(1), parse_shortcode_arguments(match.group(2))
             if name == "resize_image":
-                src = html.escape(self.resized_image(args), quote=True)
+                src = html.escape(self.resized_image(**args), quote=True)
                 return f'<img src="{src}" />'
-            if name == "double_image" and args.pop("resize", False):
-                for side in ("path1", "path2"):
-                    args[side] = self.resized_image({"path": args[side], "width": args["width"],
-                                                     "height": args["height"], "op": args.get("op", "fit"),
-                                                     "format": args.get("format", "auto")})
-            if name == "moments":
-                return self.env.get_template("shortcodes/moments.html").render(
-                    photos=self.moment_photos(args["photos"]))
-            if name in ("double_image", "youtube"):
-                return self.env.get_template(f"shortcodes/{name}.html").render(**args)
+            if name == "youtube":
+                return self.env.get_template("shortcodes/youtube.html").render(**args)
             raise ValueError(f"Unsupported shortcode: {name}")
 
         raw = SHORTCODE.sub(replace, raw)
@@ -302,6 +302,9 @@ class Builder:
             path = self.output / route.lstrip("/")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+    def redirect(self, target: str) -> str:
+        return self.env.get_template("redirect.html").render(target=target)
 
     def render(self, template: str, **context) -> str:
         defaults = {"page": {"taxonomies": {}}, "section": {},
@@ -341,7 +344,7 @@ class Builder:
         self.write(route, self.render("blogs.html", section=section, tags=tags))
         # Keep former pagination links working now that the archive is one list.
         for index in range(1, max(2, (len(pages) + 9) // 10) + 1):
-            self.write(f"{route}page/{index}/", self.env.get_template("redirect.html").render(target=route))
+            self.write(f"{route}page/{index}/", self.redirect(route))
 
     def build(self) -> None:
         if self.output == ROOT or self.output == CONTENT:
@@ -361,20 +364,19 @@ class Builder:
                         shutil.copy2(asset, destination)
             self.write(page["route"], self.render(page["template"] or "page.html", page=page))
 
-        blogs = sorted((page for page in pages if page["category"] in ("work", "interests")),
-                       key=lambda page: (-(page["date"].toordinal() if page["date"] else 0), page["source"].name))
+        blogs = sorted((page for page in pages if page["category"] in ("work", "interests")), key=newest_first)
         for route, section in sections.items():
             if route == "/blogs/":
                 self.render_listing(route, section, blogs)
             elif route == "/":
-                self.write(route, self.env.get_template("redirect.html").render(target="/about/"))
+                self.write(route, self.redirect("/about/"))
             else:
                 self.write(route, self.render(section["template"] or "section.html", section=section))
 
         # Preserve URLs for content replaced by the current pages.
         for old, new in {"/resume/": "/work/", "/about/2024/": "/about/",
                          "/blogs/blog-tutorial/": "/work/"}.items():
-            self.write(old, self.env.get_template("redirect.html").render(target=new))
+            self.write(old, self.redirect(new))
 
         tags: dict[str, list[dict]] = {}
         for page in pages:
@@ -382,7 +384,7 @@ class Builder:
                 tags.setdefault(tag, []).append(page)
         terms = []
         for tag, tagged_pages in sorted(tags.items()):
-            tagged_pages.sort(key=lambda page: (-(page["date"].toordinal() if page["date"] else 0), page["source"].name))
+            tagged_pages.sort(key=newest_first)
             term = {"name": tag, "slug": slugify(tag), "pages": tagged_pages}
             terms.append(term)
             self.write(f"/tags/{term['slug']}/", self.render("tags-single.html", term=term))
@@ -395,19 +397,6 @@ class Builder:
             ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url_for(route)
         self.write("/sitemap.xml", ET.tostring(sitemap, encoding="unicode", xml_declaration=True))
         self.write("/robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
-
-        feed = ET.Element("feed", xmlns="http://www.w3.org/2005/Atom")
-        ET.SubElement(feed, "title").text = "Guochenmeinian's Blog"
-        ET.SubElement(feed, "id").text = BASE_URL + "/"
-        ET.SubElement(feed, "updated").text = datetime.now(timezone.utc).isoformat()
-        for page in blogs[:20]:
-            item = ET.SubElement(feed, "entry")
-            ET.SubElement(item, "title").text = page["title"]
-            ET.SubElement(item, "id").text = page["permalink"]
-            ET.SubElement(item, "link", href=page["permalink"])
-            if isinstance(page["date"], date):
-                ET.SubElement(item, "updated").text = page["date"].isoformat() + "T00:00:00Z"
-        self.write("/atom.xml", ET.tostring(feed, encoding="unicode", xml_declaration=True))
 
         self.write("/404.html", self.render("404.html"))
         print(f"Built {len(pages)} pages, {len(sections)} sections, {len(terms)} tags into {self.output}")
