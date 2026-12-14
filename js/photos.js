@@ -43,7 +43,7 @@
         event.preventDefault();
         if (shot.dataset.dragged) { delete shot.dataset.dragged; return; }
         if (!box.showModal) { location.href = shot.href; return; }
-        const gallery = shot.closest('.carousel, .photo-rows, .moments');
+        const gallery = shot.closest('.carousel, .photo-rows');
         group = gallery ? [...gallery.querySelectorAll('.shot')] : [shot];
         show(group.indexOf(shot));
         box.showModal();
@@ -61,21 +61,48 @@
         const track = carousel.querySelector('.car-track');
         const prev = carousel.querySelector('.car-prev');
         const next = carousel.querySelector('.car-next');
-        const bar = carousel.querySelector('.car-progress span');
-        const step = () => track.clientWidth * 0.8;
+        const items = [...track.querySelectorAll('.car-item')];
+        if (!items.length) return;
+        const ticks = [...carousel.querySelectorAll('.car-tick')];
+        const count = carousel.querySelector('.car-count');
+        let current = -1;
+
         const update = () => {
-            const max = track.scrollWidth - track.clientWidth;
-            prev.disabled = track.scrollLeft <= 2;
-            next.disabled = track.scrollLeft >= max - 2;
-            bar.style.width = `${max > 0 ? (track.clientWidth + track.scrollLeft) / track.scrollWidth * 100 : 100}%`;
+            const left = track.scrollLeft;
+            let nearest = 0;
+            for (let i = 1; i < items.length; i++) {
+                if (Math.abs(items[i].offsetLeft - left) < Math.abs(items[nearest].offsetLeft - left)) nearest = i;
+            }
+            if (current === nearest) return;
+            if (current >= 0) {
+                items[current].classList.remove('current');
+                ticks[current].removeAttribute('aria-current');
+            }
+            current = nearest;
+            items[current].classList.add('current');
+            ticks[current].setAttribute('aria-current', 'true');
+            count.textContent = `${current + 1} / ${items.length}`;
+            prev.disabled = current === 0;
+            next.disabled = current === items.length - 1;
         };
-        prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-        next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+        const goTo = i => {
+            if (items[i]) track.scrollTo({ left: items[i].offsetLeft });
+        };
+        const layout = () => {
+            const last = items[items.length - 1];
+            last.style.marginRight = Math.max(0, track.clientWidth - last.offsetWidth) + 'px';
+            update();
+        };
+        ticks.forEach((tick, i) => tick.addEventListener('click', () => goTo(i)));
+        prev.addEventListener('click', () => goTo(current - 1));
+        next.addEventListener('click', () => goTo(current + 1));
         track.addEventListener('scroll', update, { passive: true });
-        addEventListener('resize', update);
-        track.addEventListener('keydown', (event) => {
-            if (event.key === 'ArrowLeft') { event.preventDefault(); track.scrollBy({ left: -step(), behavior: 'smooth' }); }
-            if (event.key === 'ArrowRight') { event.preventDefault(); track.scrollBy({ left: step(), behavior: 'smooth' }); }
+        addEventListener('resize', layout);
+        track.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                goTo(current + (event.key === 'ArrowRight' ? 1 : -1));
+            }
         });
 
         // Drag with a mouse (touch devices already swipe natively).
@@ -101,6 +128,7 @@
             }
         });
         track.addEventListener('dragstart', (event) => event.preventDefault());
-        update();
+        layout();
+        carousel.dataset.ready = '';
     });
 })();

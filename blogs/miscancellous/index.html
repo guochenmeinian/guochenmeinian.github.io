@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
    <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta name="robots" content="index, follow">
       
       
@@ -25,14 +25,23 @@
       <meta property="twitter:image" content="https://guochenmeinian.github.io/processed_images/share.e44c48ae5127.jpg">
       <link rel="canonical" href="https://guochenmeinian.github.io/blogs/miscancellous/">
       <link rel="icon" href="/favicon.ico">
-      <link rel="alternate" type="application/atom+xml" title="RSS" href="/atom.xml">
-      <link rel="stylesheet" href="/css/style.css?v=2c8de034e5">
-      <script src="/js/photos.js?v=1ec0486d9e" defer></script>
+      <script>
+         function setTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            try { localStorage.setItem('theme', theme); } catch {}
+         }
+         try {
+            if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
+         } catch {}
+      </script>
+      <link rel="stylesheet" href="/css/style.css?v=ec145ace8e">
+      <script src="/js/photos.js?v=764dc012b0" defer></script>
    </head>
    <body>
       <div class="wrapper">
          <header>
-            <nav class="navBar">
+            <nav class="navBar" aria-label="Main navigation">
+               
                
                <a href="/about/">/about/</a>
                
@@ -40,24 +49,14 @@
                
                <a href="/interests/">/interests/</a>
                
-               <a href="/blogs/">/blogs/</a>
+               <a href="/blogs/" aria-current="location">/blogs/</a>
                
                <div class="themeSwitch">
                   <button class="themeButton light" onclick="setTheme('light')" title="Light mode">◐</button>
                   <button class="themeButton dark" onclick="setTheme('dark')" title="Dark mode">◑</button>
                </div>
             </nav>
-            <script>
-               const setTheme = (theme) => {
-                   document.documentElement.className = theme;
-                   localStorage.setItem('theme', theme);
-               }
-               const getTheme = () => {
-                   const theme = localStorage.getItem('theme');
-                   theme && setTheme(theme);
-               }
-               getTheme()
-            </script>
+
          </header>
          <main>
             
@@ -93,8 +92,7 @@
             <div class=footContainer>
                <div class="footLeft"></div>
                <div class="footRight">
-                  <img class="footGif noStyle" loading="lazy" src="https://i.ibb.co/XYDpfcs/foot.gif" alt="footGif">
-                  <a class="metaData" target="_blank" rel="noopener noreferrer" href="/atom.xml" title="Subscribe via RSS for updates.">RSS</a>
+                  <img class="footGif noStyle" loading="lazy" src="/img/foot.gif" alt="" width="46" height="46">
                </div>
             </div>
          </footer>

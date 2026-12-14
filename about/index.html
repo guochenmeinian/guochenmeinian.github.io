@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
    <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta name="robots" content="index, follow">
       
       
@@ -25,16 +25,25 @@
       <meta property="twitter:image" content="https://guochenmeinian.github.io/processed_images/share.e44c48ae5127.jpg">
       <link rel="canonical" href="https://guochenmeinian.github.io/about/">
       <link rel="icon" href="/favicon.ico">
-      <link rel="alternate" type="application/atom+xml" title="RSS" href="/atom.xml">
-      <link rel="stylesheet" href="/css/style.css?v=2c8de034e5">
-      <script src="/js/photos.js?v=1ec0486d9e" defer></script>
+      <script>
+         function setTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            try { localStorage.setItem('theme', theme); } catch {}
+         }
+         try {
+            if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
+         } catch {}
+      </script>
+      <link rel="stylesheet" href="/css/style.css?v=ec145ace8e">
+      <script src="/js/photos.js?v=764dc012b0" defer></script>
    </head>
    <body>
       <div class="wrapper">
          <header>
-            <nav class="navBar">
+            <nav class="navBar" aria-label="Main navigation">
                
-               <a href="/about/">/about/</a>
+               
+               <a href="/about/" aria-current="page">/about/</a>
                
                <a href="/work/">/work/</a>
                
@@ -47,17 +56,7 @@
                   <button class="themeButton dark" onclick="setTheme('dark')" title="Dark mode">◑</button>
                </div>
             </nav>
-            <script>
-               const setTheme = (theme) => {
-                   document.documentElement.className = theme;
-                   localStorage.setItem('theme', theme);
-               }
-               const getTheme = () => {
-                   const theme = localStorage.getItem('theme');
-                   theme && setTheme(theme);
-               }
-               getTheme()
-            </script>
+
          </header>
          <main>
             
@@ -76,8 +75,8 @@
   <div class="pf-grid">
     <div class="pf-intro">
       <p>Hi there 👋</p>
-<p>I'm <strong>Chenmeinian Guo</strong>, a machine learning engineer from Shanghai, China. I received my B.S. in Computer and Information Science from <a class="school" href="https://www.osu.edu" target="_blank" rel="noopener noreferrer">the Ohio State University<span class="school-pop" aria-hidden="true"><img src="/processed_images/osu-campus.123ec0899835.jpg" alt=""></span></a> and my M.S. in Computer Science from <a class="school" href="https://cims.nyu.edu/dynamic/" target="_blank" rel="noopener noreferrer">NYU Courant<span class="school-pop" aria-hidden="true"><img src="/processed_images/courant.eb3a92ff0dae.jpg" alt=""></span></a>.</p>
-<p>My interests lie in software development and large language models, and these days I mostly work on LLMs and AI agents. Outside work, I spend much of my free time practicing guitar and going to live shows.</p>
+<p>I'm <strong>Chenmeinian Guo</strong>, a machine learning engineer from Shanghai, China. I received my B.S. in Computer and Information Science from <a class="school" href="https://www.osu.edu" target="_blank" rel="noopener noreferrer">the Ohio State University<span class="school-pop" aria-hidden="true"><img src="/processed_images/osu-campus.123ec0899835.jpg" alt=""></span></a> and my M.S. in Computer Science from <a class="school" href="https://cims.nyu.edu/dynamic/" target="_blank" rel="noopener noreferrer">NYU Courant<span class="school-pop" aria-hidden="true"><img src="/processed_images/courant-portrait.35c680fc2494.jpg" alt=""></span></a>.</p>
+<p>I’m interested in how language models are trained and what I can build with them. Outside work, I spend much of my free time practicing guitar and going to live shows.</p>
 
       <p class="pf-status"><strong>Latest status</strong> 🎸<br>Eager to learn and practice guitar, but swamped with work.</p>
     </div>
@@ -87,21 +86,47 @@
   </div>
   <h2>Moments</h2>
   <div class="carousel">
-<div class="car-track" tabindex="0" aria-label="Photos — drag, swipe, or use the arrow keys">
-<a class="shot car-item" href="/processed_images/courant.306788fcde53.jpg" data-caption="Courant" style="--r: 0.5607"><img src="/processed_images/courant.fb03010df90a.jpg" alt="Courant" loading="lazy"><span>Courant</span></a>
-<a class="shot car-item" href="/processed_images/metallica_green.0f2b6c8ce165.jpg" data-caption="I-Days Milano · Metallica #1" style="--r: 1.3333"><img src="/processed_images/metallica_green.317deab672f1.jpg" alt="I-Days Milano · Metallica #1" loading="lazy"><span>I-Days Milano · Metallica #1</span></a>
-<a class="shot car-item" href="/processed_images/metallica_red.3e5e530c4fdd.jpg" data-caption="I-Days Milano · Metallica #2" style="--r: 1.3296"><img src="/processed_images/metallica_red.102e65c98959.jpg" alt="I-Days Milano · Metallica #2" loading="lazy"><span>I-Days Milano · Metallica #2</span></a>
-<a class="shot car-item" href="/processed_images/shanghai-guitar.a07e6245ce77.jpg" data-caption="Jamming with friends" style="--r: 0.5596"><img src="/processed_images/shanghai-guitar.1a2735357ad2.jpg" alt="Jamming with friends" loading="lazy"><span>Jamming with friends</span></a>
-<a class="shot car-item" href="/processed_images/jz-club.7ce86af1fa7b.jpg" data-caption="A night at JZ Club" style="--r: 0.75"><img src="/processed_images/jz-club.c4f571e3e4b1.jpg" alt="A night at JZ Club" loading="lazy"><span>A night at JZ Club</span></a>
-<a class="shot car-item" href="/processed_images/syracuse-1.13d9f2fffebc.jpg" data-caption="Syracuse in the snow #1" style="--r: 1.3333"><img src="/processed_images/syracuse-1.2d9b4e99b188.jpg" alt="Syracuse in the snow #1" loading="lazy"><span>Syracuse in the snow #1</span></a>
-<a class="shot car-item" href="/processed_images/syracuse-2.4dc9dd40f94c.jpg" data-caption="Syracuse in the snow #2" style="--r: 1.0"><img src="/processed_images/syracuse-2.7aef838240f1.jpg" alt="Syracuse in the snow #2" loading="lazy"><span>Syracuse in the snow #2</span></a>
-</div>
-<div class="car-controls"><div class="car-progress"><span></span></div><button class="car-btn car-prev" type="button" aria-label="Scroll left">←</button><button class="car-btn car-next" type="button" aria-label="Scroll right">→</button></div>
+  <div class="car-track" tabindex="0" aria-label="Photos — drag, swipe, or use the arrow keys">
+    
+    <a class="shot car-item" href="/processed_images/courant.306788fcde53.jpg" data-caption="Courant" style="--r: 0.8"><img src="/processed_images/courant-portrait.d5efdc52d6de.jpg" alt="Courant" loading="eager"><span>Courant</span></a>
+    
+    <a class="shot car-item" href="/processed_images/metallica_green.0f2b6c8ce165.jpg" data-caption="I-Days Milano · Metallica #1" style="--r: 1.3333"><img src="/processed_images/metallica_green.317deab672f1.jpg" alt="I-Days Milano · Metallica #1" loading="lazy"><span>I-Days Milano · Metallica #1</span></a>
+    
+    <a class="shot car-item" href="/processed_images/metallica_red.3e5e530c4fdd.jpg" data-caption="I-Days Milano · Metallica #2" style="--r: 1.3296"><img src="/processed_images/metallica_red.102e65c98959.jpg" alt="I-Days Milano · Metallica #2" loading="lazy"><span>I-Days Milano · Metallica #2</span></a>
+    
+    <a class="shot car-item" href="/processed_images/shanghai-guitar.a07e6245ce77.jpg" data-caption="Jamming with friends" style="--r: 0.5596"><img src="/processed_images/shanghai-guitar.1a2735357ad2.jpg" alt="Jamming with friends" loading="lazy"><span>Jamming with friends</span></a>
+    
+    <a class="shot car-item" href="/processed_images/jz-club.7ce86af1fa7b.jpg" data-caption="A night at JZ Club" style="--r: 0.75"><img src="/processed_images/jz-club.c4f571e3e4b1.jpg" alt="A night at JZ Club" loading="lazy"><span>A night at JZ Club</span></a>
+    
+    <a class="shot car-item" href="/processed_images/syracuse-1.13d9f2fffebc.jpg" data-caption="Syracuse in the snow #1" style="--r: 1.3333"><img src="/processed_images/syracuse-1.2d9b4e99b188.jpg" alt="Syracuse in the snow #1" loading="lazy"><span>Syracuse in the snow #1</span></a>
+    
+    <a class="shot car-item" href="/processed_images/syracuse-2.4dc9dd40f94c.jpg" data-caption="Syracuse in the snow #2" style="--r: 1.0"><img src="/processed_images/syracuse-2.7aef838240f1.jpg" alt="Syracuse in the snow #2" loading="lazy"><span>Syracuse in the snow #2</span></a>
+    
+  </div>
+  <div class="car-controls">
+    <div class="car-ruler" role="group" aria-label="Choose a photo">
+      
+      <button class="car-tick" type="button" aria-label="Photo 1: Courant"></button>
+      
+      <button class="car-tick" type="button" aria-label="Photo 2: I-Days Milano · Metallica #1"></button>
+      
+      <button class="car-tick" type="button" aria-label="Photo 3: I-Days Milano · Metallica #2"></button>
+      
+      <button class="car-tick" type="button" aria-label="Photo 4: Jamming with friends"></button>
+      
+      <button class="car-tick" type="button" aria-label="Photo 5: A night at JZ Club"></button>
+      
+      <button class="car-tick" type="button" aria-label="Photo 6: Syracuse in the snow #1"></button>
+      
+      <button class="car-tick" type="button" aria-label="Photo 7: Syracuse in the snow #2"></button>
+      
+    </div>
+    <span class="car-count"></span>
+    <button class="car-btn car-prev" type="button" aria-label="Previous photo">←</button>
+    <button class="car-btn car-next" type="button" aria-label="Next photo">→</button>
+  </div>
 </div>
 
-  <div class="pf-closing">
-    <p>Whether you&#39;re into tech, tunes, or just talking about life&#39;s curious twists, feel free to connect :)</p>
-  </div>
 </div>
 
          </main>
@@ -111,8 +136,7 @@
             <div class=footContainer>
                <div class="footLeft"></div>
                <div class="footRight">
-                  <img class="footGif noStyle" loading="lazy" src="https://i.ibb.co/XYDpfcs/foot.gif" alt="footGif">
-                  <a class="metaData" target="_blank" rel="noopener noreferrer" href="/atom.xml" title="Subscribe via RSS for updates.">RSS</a>
+                  <img class="footGif noStyle" loading="lazy" src="/img/foot.gif" alt="" width="46" height="46">
                </div>
             </div>
          </footer>

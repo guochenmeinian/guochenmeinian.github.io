@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
    <head>
       <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta name="robots" content="index, follow">
       
       
@@ -25,18 +25,27 @@
       <meta property="twitter:image" content="https://guochenmeinian.github.io/processed_images/share.e44c48ae5127.jpg">
       <link rel="canonical" href="https://guochenmeinian.github.io/work/">
       <link rel="icon" href="/favicon.ico">
-      <link rel="alternate" type="application/atom+xml" title="RSS" href="/atom.xml">
-      <link rel="stylesheet" href="/css/style.css?v=2c8de034e5">
-      <script src="/js/photos.js?v=1ec0486d9e" defer></script>
+      <script>
+         function setTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            try { localStorage.setItem('theme', theme); } catch {}
+         }
+         try {
+            if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
+         } catch {}
+      </script>
+      <link rel="stylesheet" href="/css/style.css?v=ec145ace8e">
+      <script src="/js/photos.js?v=764dc012b0" defer></script>
    </head>
    <body>
       <div class="wrapper">
          <header>
-            <nav class="navBar">
+            <nav class="navBar" aria-label="Main navigation">
+               
                
                <a href="/about/">/about/</a>
                
-               <a href="/work/">/work/</a>
+               <a href="/work/" aria-current="page">/work/</a>
                
                <a href="/interests/">/interests/</a>
                
@@ -47,29 +56,19 @@
                   <button class="themeButton dark" onclick="setTheme('dark')" title="Dark mode">◑</button>
                </div>
             </nav>
-            <script>
-               const setTheme = (theme) => {
-                   document.documentElement.className = theme;
-                   localStorage.setItem('theme', theme);
-               }
-               const getTheme = () => {
-                   const theme = localStorage.getItem('theme');
-                   theme && setTheme(theme);
-               }
-               getTheme()
-            </script>
+
          </header>
          <main>
             
 <div class="pf">
   <h2>Work</h2>
-  <div class="pf-text"><p>I'm a machine learning engineer at <a href="https://www.tcl.com/global/en">TCL</a> in Shanghai. My interests lie in software development and large language models, and my roles so far have taken me across the AI stack — from backend systems to AI agents and model finetuning.</p>
+  <div class="pf-text"><p>I'm a machine learning engineer at <a href="https://www.tcl.com/global/en">TCL</a> in Shanghai, where I work on voice agents for HeyAiMe. I started out in software engineering and have since worked on everything from curating pretraining data for language models to building agents that use tools. I'm broadly interested in learning and improving how agents are used in industries.</p>
 </div>
   <dl class="pf-facts">
-    <div><dt>focus</dt><dd>LLMs · AI agents · Duplex Voice</dd></div>
+    <div><dt>focus</dt><dd>LLMs · AI agents · NLP</dd></div>
     <div><dt>education</dt><dd>
       
-      <span class="edu">MS CS · <a class="school" href="https://cims.nyu.edu/dynamic/" target="_blank" rel="noopener noreferrer">NYU Courant<span class="school-pop" aria-hidden="true"><img src="/processed_images/courant.eb3a92ff0dae.jpg" alt=""></span></a></span><span class="edu">BS CIS · <a class="school" href="https://www.osu.edu" target="_blank" rel="noopener noreferrer">The Ohio State University<span class="school-pop" aria-hidden="true"><img src="/processed_images/osu-campus.123ec0899835.jpg" alt=""></span></a> <span class="edu-note">(transferred from <a class="school" href="https://www.syracuse.edu" target="_blank" rel="noopener noreferrer">Syracuse University<span class="school-pop" aria-hidden="true"><img src="/processed_images/syracuse-1.7ca8e998ef7f.jpg" alt=""></span></a>)</span></span>
+      <span class="edu">MS CS · <a class="school" href="https://cims.nyu.edu/dynamic/" target="_blank" rel="noopener noreferrer">NYU Courant<span class="school-pop" aria-hidden="true"><img src="/processed_images/courant-portrait.35c680fc2494.jpg" alt=""></span></a></span><span class="edu">BS CIS · <a class="school" href="https://www.osu.edu" target="_blank" rel="noopener noreferrer">The Ohio State University<span class="school-pop" aria-hidden="true"><img src="/processed_images/osu-campus.123ec0899835.jpg" alt=""></span></a> <span class="edu-note">(transferred from <a class="school" href="https://www.syracuse.edu" target="_blank" rel="noopener noreferrer">Syracuse University<span class="school-pop" aria-hidden="true"><img src="/processed_images/syracuse-1.7ca8e998ef7f.jpg" alt=""></span></a>)</span></span>
     </dd></div>
   </dl>
 
@@ -150,8 +149,7 @@
             <div class=footContainer>
                <div class="footLeft"></div>
                <div class="footRight">
-                  <img class="footGif noStyle" loading="lazy" src="https://i.ibb.co/XYDpfcs/foot.gif" alt="footGif">
-                  <a class="metaData" target="_blank" rel="noopener noreferrer" href="/atom.xml" title="Subscribe via RSS for updates.">RSS</a>
+                  <img class="footGif noStyle" loading="lazy" src="/img/foot.gif" alt="" width="46" height="46">
                </div>
             </div>
          </footer>
